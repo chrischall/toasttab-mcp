@@ -1,7 +1,7 @@
 // ToastClient is the tool-facing API over a ToastTransport. Tools never see
 // HTTP: they ask for a GraphQL document and get back `data` plus any partial
 // errors, or a typed error that says what to do next.
-import { truncateErrorMessage, UpstreamHttpError } from '@chrischall/mcp-utils';
+import { asNumber, decodeJwtClaim, truncateErrorMessage, UpstreamHttpError } from '@chrischall/mcp-utils';
 import { classifyBotWall } from '@fetchproxy/server';
 import type { GuestOperation } from './guest-documents.js';
 import {
@@ -107,14 +107,8 @@ const TOKEN_EXPIRY_MARGIN_MS = 60_000;
 
 /** The `exp` claim of a JWT, in epoch ms, or null if it cannot be read. */
 export function jwtExpiry(token: string): number | null {
-  const payload = token.split('.')[1];
-  if (!payload) return null;
-  try {
-    const exp = (JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { exp?: unknown }).exp;
-    return typeof exp === 'number' && Number.isFinite(exp) ? exp * 1000 : null;
-  } catch {
-    return null;
-  }
+  const exp = asNumber(decodeJwtClaim(token, 'exp'));
+  return exp !== undefined ? exp * 1000 : null;
 }
 
 /** How each site's tab mints the session the gateway needs (session.ts). */

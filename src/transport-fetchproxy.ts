@@ -9,6 +9,7 @@ import {
   createFetchproxyTransport,
   type FetchproxyTransport as FetchproxyTransportAdapter,
 } from '@chrischall/mcp-utils/fetchproxy';
+import { CookieJar } from '@chrischall/mcp-utils';
 import { FetchproxyNoTabError } from '@fetchproxy/server';
 import { GUEST_ACCESS_COOKIE } from './session.js';
 import type { FetchInit, FetchResult, RelaySite, ToastHost, ToastTransport } from './transport.js';
@@ -59,7 +60,9 @@ export class FetchproxyTransport implements ToastTransport {
 
   constructor(opts: FetchproxyTransportOptions) {
     this.inner = createFetchproxyTransport({
-      port: opts.port ?? 37149,
+      // Unset stays unset: @fetchproxy/server then applies its own
+      // FETCHPROXY_WS_PORT ?? 37149 default.
+      ...(opts.port !== undefined ? { port: opts.port } : {}),
       serverName: 'toasttab-mcp',
       version: opts.version,
       // Subdomains (order., ws-api.) match the declared root; toast.app is
@@ -104,15 +107,9 @@ export class FetchproxyTransport implements ToastTransport {
 
   async readAppCookie(name: string): Promise<string | null> {
     try {
-      const jar = await this.inner.server.readCookies({ domain: 'toast.app', keys: [name] });
-      for (const pair of jar.split(';')) {
-        const eq = pair.indexOf('=');
-        if (eq > 0 && pair.slice(0, eq).trim() === name) {
-          const value = decodeURIComponent(pair.slice(eq + 1).trim());
-          return value === '' ? null : value;
-        }
-      }
-      return null;
+      const raw = CookieJar.fromHeader(await this.inner.server.readCookies({ domain: 'toast.app', keys: [name] })).get(name);
+      const value = raw === undefined ? '' : decodeURIComponent(raw);
+      return value === '' ? null : value;
     } catch (e) {
       if (!(e instanceof FetchproxyNoTabError)) throw e;
       throw new Error(NO_TAB_REMEDY.app, { cause: e });

@@ -1,5 +1,6 @@
-// Registers every tool against a recording stub, so meta-tests read the
-// REAL registered surface rather than a hand-kept list.
+// The REAL registered surface (full tools/list: annotations, inputSchema,
+// _meta), so the meta-tests read what a host sees rather than a hand-kept list.
+import { listRegisteredTools, type ListedTool } from '@chrischall/mcp-utils/test';
 import type { ToastClient } from '../src/client.js';
 import type { ToastTransport } from '../src/transport.js';
 import { registerRestaurantTools } from '../src/tools/restaurants.js';
@@ -8,22 +9,14 @@ import { registerGraphqlTools } from '../src/tools/graphql.js';
 import { registerAccountTools } from '../src/tools/account.js';
 import { registerHealthcheckTools } from '../src/tools/healthcheck.js';
 
-export interface Registered {
-  name: string;
-  annotations?: { readOnlyHint?: unknown; destructiveHint?: unknown; openWorldHint?: unknown };
-}
-
-export function registeredTools(): Registered[] {
-  const seen: Registered[] = [];
-  const server = {
-    registerTool: (name: string, cfg: { annotations?: Registered['annotations'] }) => void seen.push({ name, annotations: cfg.annotations }),
-  } as never;
+export function servedTools(): Promise<ListedTool[]> {
   const client = {} as ToastClient;
   const transport = { runProbe: async () => undefined, bridgeStatus: () => undefined } as unknown as ToastTransport;
-  registerRestaurantTools(server, client);
-  registerMenuTools(server, client);
-  registerGraphqlTools(server, client);
-  registerAccountTools(server, client);
-  registerHealthcheckTools(server, client, transport);
-  return seen;
+  return listRegisteredTools([
+    (s) => registerRestaurantTools(s, client),
+    (s) => registerMenuTools(s, client),
+    (s) => registerGraphqlTools(s, client),
+    (s) => registerAccountTools(s, client),
+    (s) => registerHealthcheckTools(s, client, transport),
+  ]);
 }

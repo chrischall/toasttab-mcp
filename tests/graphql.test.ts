@@ -66,8 +66,12 @@ describe('assertReadOnlyDocument', () => {
   });
 
   it('refuses malformed documents', () => {
-    expect(() => assertReadOnlyDocument('{ a ')).toThrow(/Unbalanced/);
-    expect(() => assertReadOnlyDocument('}{')).toThrow(/Unbalanced/);
-    expect(() => assertReadOnlyDocument('query')).toThrow(/No GraphQL operation/);
+    expect(() => assertReadOnlyDocument('{ a ')).toThrow(/Malformed GraphQL document/);
+    expect(() => assertReadOnlyDocument('}{')).toThrow(/Malformed GraphQL document/);
+    expect(() => assertReadOnlyDocument('query')).toThrow(/Malformed GraphQL document/);
+  });
+
+  it('refuses a document with no operation (fragments only)', () => {
+    expect(() => assertReadOnlyDocument('fragment F on T { c }')).toThrow(/No GraphQL operation/);
   });
 });

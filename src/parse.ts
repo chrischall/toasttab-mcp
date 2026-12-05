@@ -3,13 +3,13 @@
 // Every reader here is defensive about shape: a missing array is read as empty
 // and a mistyped scalar as null — never as a crash, and never invented. The
 // shapes were captured live (2026-10-24); Toast can still change them.
+import { asArray as arr, asBoolean, asNumber, asRecord, asString } from '@chrischall/mcp-utils';
 import { milesBetween, orderingUrl } from './urls.js';
 
-const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() !== '' ? v : null);
-const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const obj = (v: unknown): Record<string, unknown> =>
-  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+// The shaped records use null (not undefined) for "Toast did not send it".
+const str = (v: unknown): string | null => asString(v) ?? null;
+const num = (v: unknown): number | null => asNumber(v) ?? null;
+const obj = (v: unknown): Record<string, unknown> => asRecord(v) ?? {};
 
 // ---------------------------------------------------------------------------
 // Restaurants
@@ -406,7 +406,7 @@ export interface LoyaltyProgram {
 
 /** `guest.allLoyaltyAccountInfos`: every restaurant loyalty program the guest is in. */
 export function readLoyalty(data: unknown): LoyaltyProgram[] {
-  const bool = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
+  const bool = (v: unknown): boolean | null => asBoolean(v) ?? null;
   return arr(obj(obj(data).guest).allLoyaltyAccountInfos).map((x) => {
     const a = obj(x);
     const r = obj(a.restaurant);

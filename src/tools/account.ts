@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { resolveUserTimeZone } from '@chrischall/mcp-utils';
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { ToastClient } from '../client.js';
 import {
@@ -18,7 +19,7 @@ import {
   readWallet,
 } from '../parse.js';
 import { isGuid } from '../urls.js';
-import { briefOrderLines, briefResponse, isFull, ordersViewArg, respond, viewArg } from '../view.js';
+import { briefOrders, isFull, ordersKit, respond, viewArg } from '../view.js';
 import { foodMeta } from './hints.js';
 
 // Every tool here reads the signed-in guest's own account through their
@@ -43,7 +44,7 @@ export function registerAccountTools(server: McpServer, client: ToastClient): vo
       inputSchema: z.object({
         page_size: z.number().int().min(1).max(50).default(20).describe('Orders per page (1–50, default 20).'),
         next_page_token: z.string().min(1).optional().describe('From a previous answer, to fetch the next (older) page.'),
-        view: ordersViewArg(),
+        view: ordersKit.viewArg(),
       }),
       annotations: READ,
       _meta: foodMeta('whats-new', {
@@ -56,9 +57,9 @@ export function registerAccountTools(server: McpServer, client: ToastClient): vo
         // showAllOrdersFromAllSources mirrors toast.app's own Orders page.
         input: { pageSize: page_size, nextPageToken: next_page_token ?? null, showAllOrdersFromAllSources: true },
       });
-      if (view === 'brief') {
+      if (ordersKit.isBrief(view)) {
         const page = readOrderHistory(data);
-        return briefResponse(briefOrderLines(page.orders, errors, page.next_page_token));
+        return briefOrders(page.orders, errors, page.next_page_token);
       }
       if (isFull(view)) return respond({ data, errors });
       const page = readOrderHistory(data);
@@ -133,9 +134,9 @@ export function registerAccountTools(server: McpServer, client: ToastClient): vo
       _meta: foodMeta('lookup', { aliases: ['toast cash', 'gift card', 'balance', 'credit'] }),
     },
     async ({ view }) => {
-      // GetGuestWallet requires a time zone for "nearest expiry day"; the
-      // server's own is the closest thing to the user's.
-      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      // GetGuestWallet requires a time zone for "nearest expiry day": the
+      // user's (MCP_USER_TZ), else the server's own as the closest guess.
+      const timeZone = resolveUserTimeZone() ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
       const wallet = await client.guestGraphql(WALLET, { timeZone });
       const expiring = await client.guestGraphql(EXPIRABLE_UNITS);
       const received = await client.guestGraphql(RECEIVED_UNITS);
