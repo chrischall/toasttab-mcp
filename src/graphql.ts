@@ -16,6 +16,7 @@
 // Inlining is safe: strings go through JSON.stringify (GraphQL string escapes
 // are a superset-compatible subset of JSON's), numbers are checked finite, and
 // enums come from a closed list.
+import { GraphqlDocumentError, inspectGraphqlDocument, type GraphqlOperation } from '@chrischall/mcp-utils/graphql';
 
 /** Dining options the restaurant directory accepts. Both verified live; DELIVERY returns a subset. */
 export const DINING_OPTIONS = ['TAKE_OUT', 'DELIVERY'] as const;
@@ -90,45 +91,25 @@ export const TYPENAME_QUERY = '{__typename}';
  *
  * `toast_graphql` sends whatever document it is given through the user's
  * signed-in browser, so a mutation there would act on their account. The
- * scanner drops comments and string literals, then looks at every token at
- * brace depth 0 (outside any variable list) — the only place an operation
- * keyword can appear — and refuses `mutation` / `subscription` there. A
- * field merely NAMED "mutation" sits inside braces and is not affected.
+ * document is read by mcp-utils' `inspectGraphqlDocument`, a real tokenizer
+ * (comments, strings and block strings can never hide or fake an operation
+ * keyword) that fails closed on anything it cannot parse. A field merely NAMED
+ * "mutation" is a selection, not an operation, and is not affected.
  */
 export function assertReadOnlyDocument(document: string): void {
-  // One left-to-right pass: whichever of comment / block string / string
-  // starts first wins, as in the GraphQL lexer. Separate passes would let a
-  // `"""` inside a `#` comment swallow the lines that follow it.
-  const stripped = document.replace(
-    /#[^\n\r]*|"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"/g,
-    (m) => (m.startsWith('#') ? '' : '""'),
-  );
-  let depth = 0;
-  let parens = 0;
-  let sawOperation = false;
-  const token = /[A-Za-z_][A-Za-z0-9_]*|[{}()]|[^\sA-Za-z_{}()]/g;
-  for (const match of stripped.matchAll(token)) {
-    const t = match[0];
-    if (t === '{') {
-      if (depth === 0 && parens === 0) sawOperation = true;
-      depth++;
-      continue;
-    }
-    if (t === '}') {
-      depth--;
-      if (depth < 0) throw new Error('Unbalanced braces in GraphQL document.');
-      continue;
-    }
-    if (t === '(') { parens++; continue; }
-    if (t === ')') { parens--; continue; }
-    if (depth !== 0 || parens !== 0) continue;
-    if (t === 'mutation' || t === 'subscription') {
-      throw new Error(
-        `toast_graphql is read-only: this document contains a ${t}. ` +
-          'It would run as you in your signed-in browser, so it is refused.',
-      );
-    }
+  let operations: GraphqlOperation[];
+  try {
+    ({ operations } = inspectGraphqlDocument(document));
+  } catch (e) {
+    if (!(e instanceof GraphqlDocumentError)) throw e;
+    throw new Error(`Malformed GraphQL document: ${e.message}`, { cause: e });
   }
-  if (depth !== 0) throw new Error('Unbalanced braces in GraphQL document.');
-  if (!sawOperation) throw new Error('No GraphQL operation found in document.');
+  const write = operations.find((op) => op.kind !== 'query');
+  if (write) {
+    throw new Error(
+      `toast_graphql is read-only: this document contains a ${write.kind}. ` +
+        'It would run as you in your signed-in browser, so it is refused.',
+    );
+  }
+  if (operations.length === 0) throw new Error('No GraphQL operation found in document.');
 }

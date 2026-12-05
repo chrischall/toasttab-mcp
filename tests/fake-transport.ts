@@ -6,6 +6,7 @@
 // The guest-session page (session.ts) is answered automatically and kept out
 // of `requests`, so a test about a tool sees only the gateway traffic. Tests
 // about the session itself set `sessionPage` and read `sessionRequests`.
+import { fakeJwt } from '@chrischall/mcp-utils/test';
 import { GUEST_SESSION_PAGE_PATH, SESSION_PAGE_PATH } from '../src/session.js';
 import type { FetchInit, FetchResult, ToastTransport } from '../src/transport.js';
 
@@ -43,10 +44,7 @@ export function appSessionPage(id = APP_SESSION_ID, expiresAt = '2099-01-01T01:0
 }
 
 /** A JWT-shaped token (unsigned) whose `exp` is `expSeconds`. */
-export function fakeJwt(expSeconds = 4_070_908_800): string {
-  const part = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
-  return `${part({ alg: 'none' })}.${part({ exp: expSeconds, sub: 'test-guest' })}.sig`;
-}
+export const guestJwt = (expSeconds = 4_070_908_800): string => fakeJwt({ exp: expSeconds, sub: 'test-guest' });
 
 export class FakeTransport implements ToastTransport {
   readonly requests: FetchInit[] = [];
@@ -55,7 +53,7 @@ export class FakeTransport implements ToastTransport {
   sessionPage: () => FetchResult = () => sessionPage();
   appSessionPage: () => FetchResult = () => appSessionPage();
   /** toast.app cookies by name; a missing name reads as signed out. */
-  cookies: Record<string, string> = { 'toast-customer-access': fakeJwt() };
+  cookies: Record<string, string> = { 'toast-customer-access': guestJwt() };
   constructor(public handler: Handler) {}
   async start(): Promise<void> {}
   async close(): Promise<void> {}

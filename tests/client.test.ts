@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GATEWAY_PATH, jwtExpiry, ToastClient, ToastEdgeBlockedError, ToastGraphqlError, ToastSignedOutError, UpstreamHttpError } from '../src/client.js';
 import { GUEST_SESSION_PAGE_PATH, SESSION_PAGE_PATH } from '../src/session.js';
-import { APP_SESSION_ID, fakeJwt, FakeTransport, json, SESSION_ID, sessionPage } from './fake-transport.js';
+import { APP_SESSION_ID, FakeTransport, guestJwt, json, SESSION_ID, sessionPage } from './fake-transport.js';
 
 describe('ToastClient.graphql', () => {
   it('sends a GET to the gateway on ws-api with the document in the query string', async () => {
@@ -147,7 +147,7 @@ describe('ToastClient.guestGraphql', () => {
     expect(req.headers).toMatchObject({
       'apollographql-client-name': 'capman-guest-app-browser',
       'toast-session-id': APP_SESSION_ID,
-      Authorization: `Bearer ${fakeJwt()}`,
+      Authorization: `Bearer ${guestJwt()}`,
     });
     const url = new URL(req.path, 'https://x.invalid');
     expect(url.searchParams.get('operationName')).toBe('capmanGuestApp_Test');
@@ -176,7 +176,7 @@ describe('ToastClient.guestGraphql', () => {
 
   it('refuses an access token within a minute of expiry instead of sending it', async () => {
     const t = new FakeTransport(ok);
-    t.cookies = { 'toast-customer-access': fakeJwt(2_000_000_030) };
+    t.cookies = { 'toast-customer-access': guestJwt(2_000_000_030) };
     const client = new ToastClient(t, { now: () => 2_000_000_000_000 });
     await expect(client.guestGraphql(OP)).rejects.toThrow(/expired/);
     expect(t.requests).toHaveLength(0);
@@ -210,7 +210,7 @@ describe('ToastClient.guestGraphql', () => {
 
 describe('jwtExpiry', () => {
   it('reads exp as epoch ms, and null for anything it cannot decode', () => {
-    expect(jwtExpiry(fakeJwt(1_800_000_000))).toBe(1_800_000_000_000);
+    expect(jwtExpiry(guestJwt(1_800_000_000))).toBe(1_800_000_000_000);
     expect(jwtExpiry('no-dots')).toBeNull();
     expect(jwtExpiry('a.!!!.c')).toBeNull();
     expect(jwtExpiry(`a.${Buffer.from('{"exp":"soon"}').toString('base64url')}.c`)).toBeNull();

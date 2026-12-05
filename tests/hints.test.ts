@@ -224,6 +224,23 @@ describe('toast_list_orders view "brief"', () => {
     ]);
   });
 
+  it('follows the brief contract\'s note order: "-- more" before "-- error:"', async () => {
+    const lines = await briefLines({
+      data: { orderHistory: { nextPageToken: 'tok', orders: [{ guid: 'x', restaurant: { name: 'Cafe' } }] } },
+      errors: [{ message: 'timeout' }],
+    });
+    expect(lines).toEqual(['Cafe — no date — unknown status', '-- more', '-- error: Toast reported a partial failure: timeout']);
+  });
+
+  it('says "-- none" before "-- more" when a page holds no orders but another page exists', async () => {
+    expect(await briefLines({ data: { orderHistory: { nextPageToken: 'tok', orders: [] } } })).toEqual(['-- none', '-- more']);
+  });
+
+  it('flattens control characters out of a restaurant name', async () => {
+    const [line] = await briefLines(order({ name: 'Cafe\nBar\t Grill' }));
+    expect(line).toBe('Cafe Bar Grill — no date — unknown status');
+  });
+
   it('answers only the "-- error:" note when an errored response carries no orders', async () => {
     const lines = await briefLines({ data: { orderHistory: null }, errors: [{ message: 'E'.repeat(300) }] });
     expect(lines).toHaveLength(1);

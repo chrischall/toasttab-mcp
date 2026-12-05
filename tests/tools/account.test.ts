@@ -4,6 +4,7 @@ import { ToastClient } from '../../src/client.js';
 import { registerAccountTools } from '../../src/tools/account.js';
 import { createTestHarness, parseToolResult, type TestHarness } from '../helpers.js';
 import { FakeTransport, json } from '../fake-transport.js';
+import { restoreEnvAfterEach } from '@chrischall/mcp-utils/test';
 
 // Live captures (2026-10-24), scrubbed: real shapes, typenames and enums;
 // GUIDs, names, addresses and amounts replaced.
@@ -24,6 +25,8 @@ const variables = (path: string) => JSON.parse(new URL(path, 'https://x.invalid'
 
 /** Answers each guest operation with its captured fixture. */
 const fromFixtures = () => new FakeTransport((init) => json(fixture(BY_OPERATION[operation(init.path)])));
+
+restoreEnvAfterEach(['MCP_USER_TZ']);
 
 let h: TestHarness | undefined;
 afterEach(async () => { await h?.close(); h = undefined; });
@@ -172,6 +175,15 @@ describe('toast_get_wallet', () => {
     expect(typeof res.time_zone).toBe('string');
     const walletCall = t.requests.find((r) => operation(r.path) === 'capmanGuestApp_GetGuestWallet');
     expect(variables(walletCall?.path ?? '')).toEqual({ timeZone: res.time_zone });
+  });
+
+  it('uses the user\'s zone from MCP_USER_TZ (a hosted server\'s own zone is not the user\'s)', async () => {
+    process.env.MCP_USER_TZ = 'Pacific/Auckland';
+    const t = fromFixtures();
+    const res = parseToolResult<Record<string, unknown>>(await (await harness(t)).callTool('toast_get_wallet', {}));
+    expect(res.time_zone).toBe('Pacific/Auckland');
+    const walletCall = t.requests.find((r) => operation(r.path) === 'capmanGuestApp_GetGuestWallet');
+    expect(variables(walletCall?.path ?? '')).toEqual({ timeZone: 'Pacific/Auckland' });
   });
 
   it('shapes expiring and received units, gifts included', async () => {

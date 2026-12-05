@@ -1,7 +1,8 @@
 /**
  * `TOAST_WS_PORT` as a port number, or undefined when unset. A value that is
  * not a whole number in 1–65535 fails at startup, naming the variable;
- * `Number("abc")` is NaN, which `?? 37149` would not catch.
+ * a junk value is an operator error worth naming, where `readPortEnv`
+ * would silently fall back to the shared default port.
  */
 export function parsePort(value: string | undefined): number | undefined {
   if (value === undefined || value.trim() === '') return undefined;
