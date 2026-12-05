@@ -35,7 +35,7 @@ await runMcp({
   version: VERSION,
   banner:
     `[toasttab-mcp] v${VERSION} — WebSocket bridge via @fetchproxy/server on 127.0.0.1:${shownPort}. ` +
-    'Install the ContextMint Bridge extension (https://github.com/nullnet-app/contextmint-bridge/releases) and ' +
+    'Install the ContextMint Bridge extension (Chrome Web Store, App Store for Safari, or https://github.com/nullnet-app/contextmint-bridge/releases) and ' +
     'keep an order.toasttab.com tab open (and a signed-in toast.app tab for your orders, loyalty and Toast Cash). This server is built and maintained by AI (Claude Code); review before use.',
   deps: client,
   tools: [

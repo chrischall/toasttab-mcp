@@ -20,7 +20,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server that connects
 
 ## How it works
 
-Toast's diner-facing sites (`order.toasttab.com`) and its ordering GraphQL gateway (`ws-api.toasttab.com/do-federated-gateway`) sit behind Cloudflare. Cloudflare refuses server-side clients: it serves a challenge page, or the gateway answers `{"errors":[{"message":"Forbidden"}]}`. This server therefore makes **no direct requests**. Every call goes through your own browser via the [ContextMint Bridge](https://github.com/nullnet-app/contextmint-bridge/releases) extension, using [`@fetchproxy/server`](https://github.com/chrischall/fetchproxy) on `127.0.0.1:37149`. You pass any "verify you are human" check yourself, in your own tab. Nothing is bypassed.
+Toast's diner-facing sites (`order.toasttab.com`) and its ordering GraphQL gateway (`ws-api.toasttab.com/do-federated-gateway`) sit behind Cloudflare. Cloudflare refuses server-side clients: it serves a challenge page, or the gateway answers `{"errors":[{"message":"Forbidden"}]}`. This server therefore makes **no direct requests**. Every call goes through your own browser via the [ContextMint Bridge](https://github.com/nullnet-app/contextmint-bridge/releases) extension, using [`@fetchproxy/server`](https://github.com/chrischall/fetchproxy) on `127.0.0.1` (port 37149 by default). You pass any "verify you are human" check yourself, in your own tab. Nothing is bypassed.
 
 ## Tools
 
@@ -46,7 +46,7 @@ The account tools run Toast's own guest-app queries (copied verbatim from toast.
 
 ## Install
 
-1. Install the **ContextMint Bridge** extension from its [releases page](https://github.com/nullnet-app/contextmint-bridge/releases). Chrome takes the unpacked zip.
+1. Install the **ContextMint Bridge** extension from the Chrome Web Store or, for Safari, the App Store (both list it as ContextMint Bridge). The Chrome zip on its [releases page](https://github.com/nullnet-app/contextmint-bridge/releases), loaded unpacked, is the fallback.
 2. Open any restaurant's ordering page on `https://order.toasttab.com` and leave the tab open. It relays the API calls.
    For the account tools, also keep a signed-in `https://toast.app` tab open.
 3. Add the server to your MCP client:
@@ -59,13 +59,13 @@ The account tools run Toast's own guest-app queries (copied verbatim from toast.
 }
 ```
 
-Node 22 or later is required. No credentials are configured here. On first run, the extension asks you to approve the pairing. It lists toasttab.com and toast.app, and a read of the `toast-customer-access` cookie for the account tools.
+Node 22 or later is required. No credentials are configured here. On first run, the server prints an 8-digit pair code (`NNNN-NNNN`); check it matches the extension popup and approve the pairing. It lists toasttab.com and toast.app, and a read of the `toast-customer-access` cookie for the account tools.
 
 ### Configuration (all optional)
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `TOAST_WS_PORT` | `37149` | Bridge WebSocket port |
+| `TOAST_WS_PORT` | `FETCHPROXY_WS_PORT`, else `37149` | Bridge WebSocket port |
 | `FETCHPROXY_WS_HOST` | `127.0.0.1` | Bridge bind interface (hosted setups only) |
 | `FETCHPROXY_IDENTITY_DIR` | `~/.fetchproxy/identity/` | Bridge identity keypair location |
 

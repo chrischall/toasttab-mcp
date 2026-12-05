@@ -3,7 +3,7 @@
 MCP server for the **diner side** of [Toast](https://www.toasttab.com): it
 finds restaurants that take orders through Toast and reads their menus. Every
 request rides the user's own browser through the fetchproxy bridge
-(`@fetchproxy/server` on 127.0.0.1:37149 + the ContextMint Bridge extension),
+(`@fetchproxy/server` on 127.0.0.1 + the ContextMint Bridge extension),
 the same architecture as `opentable-mcp`. There is no direct mode, and the
 reason is structural: `order.toasttab.com` serves a Cloudflare managed
 challenge to server-side clients, and the GraphQL gateway answers them
@@ -17,6 +17,7 @@ IP). Don't add a direct path that tries to get past that.
 ```bash
 npm run build   # tsc (tsconfig.test.json: src + tests) → mcp-utils-bundle → dist/bundle.js
 npm test        # typecheck + vitest run (all mocked, no network)
+npm run skills:check  # skills/*/SKILL.md fleet sections match the sources (after build)
 ```
 
 No coverage threshold.
@@ -27,7 +28,7 @@ No coverage threshold.
 src/
   index.ts                 entry: FetchproxyTransport → ToastClient → runMcp
   version.ts               VERSION (the one x-release-please-version marker)
-  config.ts                parsePort (TOAST_WS_PORT, fails loudly on a bad value)
+  config.ts                parsePort (TOAST_WS_PORT, fails loudly on a bad value; unset leaves fetchproxy's FETCHPROXY_WS_PORT ?? 37149)
   transport.ts             ToastTransport interface ({host, path, GET} → {status, body, url})
   transport-fetchproxy.ts  relays ws-api requests via an order.toasttab.com tab (viaTab)
   session.ts               gateway-session constants + sessionFromPage() / sessionFromFlightData()
@@ -35,7 +36,7 @@ src/
   graphql.ts               query builders (inlined literals) + assertReadOnlyDocument
   parse.ts                 pure shaping: restaurants, menu merge/filter
   urls.ts                  link/shortUrl/GUID parsing, distance
-  view.ts                  view: compact (shaped) | full (raw gateway data)
+  view.ts                  view: compact (shaped) | full (raw gateway data) | brief (toast_list_orders, mcp-utils createViewKit)
   guest-documents.ts       toast.app's own guest-account query documents (verbatim)
   tools/                   restaurants.ts, menus.ts, graphql.ts, account.ts, healthcheck.ts
 tests/                     FakeTransport drives the REAL ToastClient; roster.ts feeds the meta-tests
@@ -154,11 +155,7 @@ Live-verified 2026-10-24 from a signed-in toast.app tab.
 - ESM + NodeNext: relative imports need `.js`. stdout is JSON-RPC only, so log
   to stderr.
 
-## Pull requests & release notes
+## Fleet conventions
 
-Fleet policy (Conventional-Commit PR titles, labels, auto-review / auto-merge,
-release PRs) lives in `~/.claude/CLAUDE.md`. Shared conventions live in
-[`chrischall/workflows`](https://github.com/chrischall/workflows)
-`docs/fleet-conventions.md`. Versioning is release-please; never bump versions
-by hand. `src/version.ts` plus the manifests listed in
-`release-please-config.json` move together.
+PR titles, releases, version-carrying files and the server.json limits are
+fleet-wide: see `chrischall/workflows` `docs/fleet-conventions.md`.
