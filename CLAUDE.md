@@ -15,7 +15,7 @@ IP). Don't add a direct path that tries to get past that.
 ## Commands
 
 ```bash
-npm run build   # tsc (tsconfig.check.json: src + tests) → esbuild → dist/bundle.js
+npm run build   # tsc (tsconfig.test.json: src + tests) → mcp-utils-bundle → dist/bundle.js
 npm test        # typecheck + vitest run (all mocked, no network)
 ```
 
