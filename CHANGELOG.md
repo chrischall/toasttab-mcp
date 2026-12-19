@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.2](https://github.com/chrischall/toasttab-mcp/compare/v1.1.1...v1.1.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* adopt mcp-utils 3.13 shared kit (brief view, mint hints, bridge port) ([#31](https://github.com/chrischall/toasttab-mcp/issues/31)) ([d62e916](https://github.com/chrischall/toasttab-mcp/commit/d62e916b9d9eb5e24b661e85ec6f07619c810da6))
+* **deps:** bump @chrischall/mcp-utils ([#20](https://github.com/chrischall/toasttab-mcp/issues/20)) ([b7dfe73](https://github.com/chrischall/toasttab-mcp/commit/b7dfe73b559a7828d36c3c769385aba94cde0933))
+* **deps:** bump @chrischall/mcp-utils ([#24](https://github.com/chrischall/toasttab-mcp/issues/24)) ([4b56fc9](https://github.com/chrischall/toasttab-mcp/commit/4b56fc90a58e667b5b56d5918e0108d2cc1c9485))
+* **deps:** bump @chrischall/mcp-utils from 3.13.2 to 3.14.0 in the production-dependencies group ([#35](https://github.com/chrischall/toasttab-mcp/issues/35)) ([5b1ee84](https://github.com/chrischall/toasttab-mcp/commit/5b1ee84cfffbfde47bc55099614c56daa6b51b38))
+* **deps:** bump the production-dependencies group across 1 directory with 3 updates ([#33](https://github.com/chrischall/toasttab-mcp/issues/33)) ([cd9c9dd](https://github.com/chrischall/toasttab-mcp/commit/cd9c9dd8a97b19d5cf049a434eacccd1577cffeb))
+* **deps:** bump the production-dependencies group with 3 updates ([#22](https://github.com/chrischall/toasttab-mcp/issues/22)) ([8504a7d](https://github.com/chrischall/toasttab-mcp/commit/8504a7d79c52bbc6de84d977d85300d2eb06d3ff))
+* **deps:** bump the security group across 1 directory with 2 updates ([#28](https://github.com/chrischall/toasttab-mcp/issues/28)) ([db5bcf6](https://github.com/chrischall/toasttab-mcp/commit/db5bcf63a60939e9c838d2f560e0031999a29ccb))
+
 ## [1.1.1](https://github.com/chrischall/toasttab-mcp/compare/v1.1.0...v1.1.1) (2026-11-04)
 
 
