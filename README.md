@@ -46,7 +46,7 @@ The account tools run Toast's own guest-app queries (copied verbatim from toast.
 
 ## Install
 
-1. Install the **ContextMint Bridge** extension from the Chrome Web Store or, for Safari, the App Store (both list it as ContextMint Bridge). The Chrome zip on its [releases page](https://github.com/nullnet-app/contextmint-bridge/releases), loaded unpacked, is the fallback.
+1. Install the **ContextMint Bridge** extension. Its Chrome Web Store and App Store listings (both as ContextMint Bridge) aren't public yet, so until they are, load the Chrome zip from its [releases page](https://github.com/nullnet-app/contextmint-bridge/releases) unpacked; for Safari, follow the bridge repo's README.
 2. Open any restaurant's ordering page on `https://order.toasttab.com` and leave the tab open. It relays the API calls.
    For the account tools, also keep a signed-in `https://toast.app` tab open.
 3. Add the server to your MCP client:
