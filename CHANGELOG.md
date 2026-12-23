@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.3](https://github.com/chrischall/toasttab-mcp/compare/v1.1.2...v1.1.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.1 ([#40](https://github.com/chrischall/toasttab-mcp/issues/40)) ([f589aeb](https://github.com/chrischall/toasttab-mcp/commit/f589aebd70c3c44b4a69cd68cc04a485cbeaa745))
+* **deps:** bump the MCP SDK to 2.6.0 ([#41](https://github.com/chrischall/toasttab-mcp/issues/41)) ([23cf072](https://github.com/chrischall/toasttab-mcp/commit/23cf072b46c83a37079b4e32c271ea850a19ce31))
+
+
+### Documentation
+
+* **readme:** say the ContextMint Bridge store listings aren't public yet ([#39](https://github.com/chrischall/toasttab-mcp/issues/39)) ([9fc4977](https://github.com/chrischall/toasttab-mcp/commit/9fc4977648b154e6ec8b8e58dc5e0a4002b76a8d))
+* **skills:** regenerate the setup section(s) of SKILL.md ([#36](https://github.com/chrischall/toasttab-mcp/issues/36)) ([be665cd](https://github.com/chrischall/toasttab-mcp/commit/be665cd3840eb24ea8514e4e0d946c7998f48769))
+
 ## [1.1.2](https://github.com/chrischall/toasttab-mcp/compare/v1.1.1...v1.1.2) (2026-12-19)
 
 
