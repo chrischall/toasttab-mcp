@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.4](https://github.com/chrischall/toasttab-mcp/compare/v1.1.3...v1.1.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump @chrischall/mcp-utils to 3.17.2 and fetchproxy to 3.10.1 ([#45](https://github.com/chrischall/toasttab-mcp/issues/45)) ([c1ccbe8](https://github.com/chrischall/toasttab-mcp/commit/c1ccbe8b7ce01e35cc2d2ee05323ed54cf417bfb))
+* **deps:** bump @fetchproxy/server from 3.9.0 to 3.10.0 in the production-dependencies group ([#43](https://github.com/chrischall/toasttab-mcp/issues/43)) ([eb5f25a](https://github.com/chrischall/toasttab-mcp/commit/eb5f25a277a0a8cb69a8e6851bf8d7fc32d56426))
+
 ## [1.1.3](https://github.com/chrischall/toasttab-mcp/compare/v1.1.2...v1.1.3) (2026-12-23)
 
 
